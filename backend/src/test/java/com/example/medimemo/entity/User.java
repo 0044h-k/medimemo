@@ -1,13 +1,5 @@
 package com.example.medimemo.entity;
 
-import jakarta.persistence.*;
-
-import java.time.LocalDateTime;
-
-public class User {
-}
-package com.example.medimemo.entity;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
