@@ -5,6 +5,18 @@
   font-family: sans-serif;
 }
 
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.header h1 {
+  font-size: 20px;
+  margin: 0;
+}
+
 .field {
   display: block;
   margin-bottom: 16px;
@@ -18,6 +30,8 @@
 }
 
 input[type='date'],
+input[type='text'],
+input[type='password'],
 textarea {
   width: 100%;
   box-sizing: border-box;
@@ -67,6 +81,26 @@ textarea {
   background: #c62828;
   color: #fff;
   border-color: #c62828;
+}
+
+.logout {
+  padding: 8px 12px;
+  font-size: 14px;
+  background: #c62828;
+  color: #fff;
+  border: 1px solid #c62828;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.login-button {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
 }
 
 .message {
