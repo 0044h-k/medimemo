@@ -7,8 +7,10 @@ import com.example.medimemo.entity.User;
 import com.example.medimemo.repository.HealthRecordRepository;
 import com.example.medimemo.repository.UserRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -25,7 +27,8 @@ public class RecordService {
     }
 
     private User currentUser() {
-        return userRepository.findByUsername("testuser").orElseThrow();
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByUsername(username).orElseThrow();
     }
 
     public RecordResponse findByDate(LocalDate date) {
