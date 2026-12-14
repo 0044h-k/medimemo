@@ -1,121 +1,147 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useState } from 'react'
 import './App.css'
 
+const DOSES = [
+  { key: 'takenMorning', label: '朝' },
+  { key: 'takenNoon', label: '昼' },
+  { key: 'takenEvening', label: '夕' },
+  { key: 'takenBedtime', label: '寝る前' },
+]
+
+const EMPTY_RECORD = {
+  id: null,
+  takenMorning: false,
+  takenNoon: false,
+  takenEvening: false,
+  takenBedtime: false,
+  memo: '',
+}
+
+const today = () => {
+  const d = new Date()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${month}-${day}`
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [date, setDate] = useState(today())
+  const [record, setRecord] = useState(EMPTY_RECORD)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!date) return
+    const load = async () => {
+      try {
+        const res = await fetch(`/api/records?date=${date}`)
+        if (!res.ok) throw new Error()
+        const data = await res.json()
+        setRecord({ ...data, memo: data.memo ?? '' })
+        setError('')
+      } catch {
+        setError('記録を取得できませんでした')
+      }
+    }
+    load()
+  }, [date])
+
+  const handleDateChange = (e) => {
+    setDate(e.target.value)
+    setMessage('')
+  }
+
+  const toggle = (key) => {
+    setRecord({ ...record, [key]: !record[key] })
+  }
+
+  const handleSave = async () => {
+    try {
+      const res = await fetch('/api/records', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          recordDate: date,
+          takenMorning: record.takenMorning,
+          takenNoon: record.takenNoon,
+          takenEvening: record.takenEvening,
+          takenBedtime: record.takenBedtime,
+          memo: record.memo,
+        }),
+      })
+      if (!res.ok) throw new Error()
+      const data = await res.json()
+      setRecord({ ...data, memo: data.memo ?? '' })
+      setMessage('保存しました')
+      setError('')
+    } catch {
+      setMessage('')
+      setError('保存に失敗しました')
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!window.confirm('この日の記録を削除しますか？')) return
+    try {
+      const res = await fetch(`/api/records/${record.id}`, { method: 'DELETE' })
+      if (!res.ok) throw new Error()
+      setRecord(EMPTY_RECORD)
+      setMessage('削除しました')
+      setError('')
+    } catch {
+      setMessage('')
+      setError('削除に失敗しました')
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <main className="app">
+        <h1>内服チェック</h1>
 
-      <div className="ticks"></div>
+        <label className="field">
+          <span className="label">日付</span>
+          <input type="date" value={date} onChange={handleDateChange} />
+        </label>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <span className="label">内服状況</span>
+        <div className="doses">
+          {DOSES.map(({ key, label }) => (
+              <button
+                  key={key}
+                  type="button"
+                  className={record[key] ? 'dose active' : 'dose'}
+                  onClick={() => toggle(key)}
+              >
+                {record[key] ? '✓ ' : ''}
+                {label}
+              </button>
+          ))}
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <label className="field">
+          <span className="label">メモ</span>
+          <textarea
+              rows="3"
+              maxLength={255}
+              value={record.memo}
+              onChange={(e) => setRecord({ ...record, memo: e.target.value })}
+          />
+        </label>
+
+        {message && <p className="message">{message}</p>}
+        {error && <p className="error">{error}</p>}
+
+        <div className="actions">
+          <button type="button" onClick={handleSave}>
+            保存
+          </button>
+          {record.id !== null && (
+              <button type="button" className="delete" onClick={handleDelete}>
+                削除
+              </button>
+          )}
+        </div>
+      </main>
   )
 }
 
